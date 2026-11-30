@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react"
 
-const WS_URL = "ws://localhost:8000/ws"
+const WS_URL = "https://agentic-browser-dv2x.onrender.com"
 
 export function useWebSocket(onMessage) {
   const [status, setStatus] = useState("idle")
