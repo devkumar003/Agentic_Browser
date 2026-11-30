@@ -26,7 +26,7 @@ async def launch_browser():
     async with async_playwright() as pw:
 
         browser = await pw.chromium.launch(
-            headless=False,
+            headless=True,
             args=[
                 "--no-sandbox",
                 "--disable-dev-shm-usage",
