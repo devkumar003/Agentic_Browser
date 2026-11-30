@@ -1,0 +1,24 @@
+# backend
+.venv/
+__pycache__/
+*.pyc
+.env
+llm_calls.jsonl
+
+# frontend
+node_modules/
+dist/
+.vite/
+
+# OS
+.DS_Store
+Thumbs.db
+# Local secrets and generated runtime data
+.env.*
+!.env.example
+*.log
+
+# Build and test artifacts
+coverage/
+.pytest_cache/
+.mypy_cache/

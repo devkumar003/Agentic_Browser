@@ -1,0 +1,28 @@
+39363fc 2026-11-30 assets: add browser hero illustration
+2edb640 2026-11-30 docs: record security and deployment considerations
+db7a2cc 2026-11-30 docs: add local development instructions
+56f1289 2026-11-30 docs: document WebSocket message protocol
+825c346 2026-11-30 docs: describe agent architecture and runtime flow
+dab9076 2026-11-30 docs: add backend and frontend guides
+7816ef6 2026-11-30 docs: document BrowserPilot features and setup
+6cb633e 2026-11-30 docs: add browser automation demo recordings
+aeb87d4 2026-11-30 chore: add frontend icons and lint configuration
+438c3dd 2026-11-30 feat: connect frontend state to agent events
+d2569a2 2026-11-30 feat: add task history sidebar
+b7b3921 2026-11-30 feat: add natural language task command panel
+4b276c0 2026-11-30 feat: build browser preview panel
+180b0eb 2026-11-30 feat: add live browser view component
+2e4d7ba 2026-11-30 feat: add reusable WebSocket connection hook
+0c0849a 2026-11-30 style: add global frontend styles
+7f3a329 2026-11-30 feat: bootstrap React application
+429b874 2026-11-30 build: configure Vite application entry
+f691a36 2026-11-30 build: lock frontend dependency tree
+dea0c27 2026-11-30 build: define React frontend scripts and dependencies
+ce97431 2026-11-30 feat: add FastAPI WebSocket agent loop
+e34182e 2026-11-30 feat: implement Playwright browser executor
+ac0ceda 2026-11-30 feat: add LLM browser action planner
+bc7e4b0 2026-11-30 feat: add compact DOM snapshot extraction
+92358d6 2026-11-30 build: lock backend dependency versions
+0575adb 2026-11-30 build: configure Python backend dependencies
+93f5cdc 2026-11-30 chore: add environment variable template
+87ce588 2026-11-30 chore: define repository ignore rules
