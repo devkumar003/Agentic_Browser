@@ -1,145 +1,202 @@
-# BrowserPilot 🌐🤖
+# Agentic Browser 🤖
 
-An agentic browser automation system that watches a webpage, decides what to do next, and acts — built from scratch over a 14-day incremental build, no LangChain/LangGraph, just raw asyncio + Playwright + an LLM.
+### AI-Powered Browser Automation Assistant
 
-You type something like *"go to flipkart and search for earbuds under ₹500"*, and BrowserPilot opens a real Chromium browser, reads the page, plans the next action with an LLM, executes it, takes a screenshot, and repeats — streaming every step live to a React frontend over WebSocket.
+Agentic Browser is an AI-powered browser automation application that allows users to control web browsers using natural language commands. Instead of manually clicking buttons, filling forms, or navigating websites, users can simply describe what they want to do, and Agentic Browser converts those instructions into browser actions.
 
-![status](https://img.shields.io/badge/status-alpha) ![python](https://img.shields.io/badge/python-3.10%2B-blue) ![react](https://img.shields.io/badge/react-18-61dafb)
-
----
-
-## Demo
-
-**Google search → results**
-
-![Google search demo](docs/demo-google.gif)
-
-**Amazon product search (stealth mode bypassing bot detection)**
-
-![Amazon search demo](docs/demo-amazon.gif)
+The project combines Large Language Models (LLMs), Python, Playwright, React, and WebSockets to provide an interactive browser automation experience.
 
 ---
 
-## How it works
+## 🚀 Features
 
-```
-┌─────────────┐      WebSocket       ┌──────────────┐
-│   React UI  │ ◄──────────────────► │   FastAPI    │
-│ (screenshot │   task / step /done  │  WS endpoint │
-│  + step log)│                      └──────┬───────┘
-└─────────────┘                             │
-                                  ┌──────────▼──────────┐
-                                  │   Agent Loop          │
-                                  │  Observe → Plan → Act │
-                                  └──────────┬────────────┘
-                       ┌─────────────────────┼─────────────────────┐
-                       ▼                     ▼                     ▼
-              ┌────────────────┐   ┌─────────────────┐   ┌──────────────────┐
-              │  dom_utils.py   │   │   planner.py     │   │   executor.py     │
-              │  BeautifulSoup  │   │ Gemini 2.0 Flash │   │   Playwright       │
-              │  DOM → ~3k tok  │   │ (Groq fallback)  │   │  click/type/nav    │
-              └────────────────┘   └─────────────────┘   └──────────────────┘
-                                                                     │
-                                                            ┌────────▼────────┐
-                                                            │ Chromium (stealth)│
-                                                            └──────────────────┘
-```
-
-Every loop iteration: take a pruned DOM snapshot of the live page → send it (with the instruction, URL, and action history) to the LLM → get back a JSON array of actions → execute them with Playwright → screenshot → stream to the frontend → repeat until the LLM returns `[]`.
+- **Natural Language Commands:** Control browser activities using simple English instructions.
+- **AI-Powered Planning:** Uses LLMs to understand user instructions and generate browser action plans.
+- **Automated Browser Control:** Performs browser interactions using Playwright.
+- **Real-Time Communication:** Uses WebSockets for communication between frontend and backend.
+- **DOM Extraction:** Extracts and processes webpage elements to understand page structure.
+- **Interactive Dashboard:** Provides a React-based interface for submitting and monitoring tasks.
+- **Multi-Website Automation:** Supports browser workflows across websites.
 
 ---
 
-## What's built so far
+## 🛠️ Tech Stack
 
-**Phase 1 — Backend foundation** ✅
-- FastAPI + WebSocket server, async Playwright launch/teardown
-- Action executor: `navigate`, `click`, `type`, `press`, `scroll`, `wait`, `extract`
-
-**Phase 2 — AI planner** ✅
-- DOM snapshot extraction with BeautifulSoup — strips scripts/styles/hidden elements, whitelists selector-relevant attributes, capped at ~12k chars
-- Gemini 2.0 Flash planner with defensive JSON parsing (handles markdown fences, bare dicts, newline-delimited JSON — Gemini violates its own output format constantly)
-- Groq (`llama-3.3-70b-versatile`) as an automatic fallback when Gemini quota runs out, switched via a one-time session flag instead of retrying on every call
--  Per-call LLM logging to `llm_calls.jsonl` for debugging what the model actually saw vs. returned
-
-**Phase 3 — React frontend** ✅
-- Split-pane UI: live screenshot view + sidebar with task input and step log
-- `useWebSocket` hook, base64 screenshot rendering, connection status badge
-
-**Phase 4 — Full agentic loop** 🔧 *(in progress)*
-- Pause/resume via `asyncio.Event`, Stop button, task queue pattern
-- ✅`MAX_STEPS` guard + `MAX_CONSECUTIVE_ERRORS` escape hatch (re-observes the page instead of retrying a failing selector blindly)
-- ✅Self-healing re-plan: failed actions get appended to history with their error so the LLM sees what went wrong and changes approach
-- Stealth Chromium config to get past bot detection on real e-commerce sites (Amazon was serving a JS challenge page to every headless request)
-
-
----
-
-## Tech stack
-
-| Layer | Tech |
+| Technology | Purpose |
 |---|---|
-| Backend | FastAPI, asyncio, Playwright (async, headed Chromium) |
-| AI planner | Gemini 2.0 Flash, Groq Llama 3.3 70B (fallback) |
-| Frontend | React 18, Vite, Tailwind CSS v4 |
-| Realtime | WebSocket |
-| DOM parsing | BeautifulSoup4 + lxml |
-| Package mgmt | `uv` (backend), `npm` (frontend) |
+| Python | Backend development |
+| FastAPI | Backend API and WebSocket server |
+| React.js | Frontend development |
+| Vite | Frontend development server |
+| Playwright | Browser automation |
+| Gemini API | AI-based task planning |
+| Groq API | LLM integration |
+| WebSockets | Real-time communication |
+| JavaScript | Frontend functionality |
 
 ---
 
-## Running it locally
+## 🏗️ Project Architecture
+
+```text
+Agentic Browser/
+│
+├── backend/
+│   ├── main.py
+│   ├── planner.py
+│   ├── executor.py
+│   ├── dom_utils.py
+│   ├── pyproject.toml
+│   └── README.md
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── BrowserHero.jsx
+│   │   ├── BrowserView.jsx
+│   │   ├── CommandPanel.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── useWebSocket.js
+│   │   └── index.css
+│   ├── package.json
+│   └── vite.config.js
+│
+├── docs/
+│
+├── .gitignore
+└── README.md
+```
+
+---
+
+## ⚙️ How It Works
+
+1. **User Input:** The user enters a natural language command through the React interface.
+2. **Backend Communication:** The frontend sends the command to the FastAPI backend.
+3. **AI Planning:** The AI planner understands the instruction and generates the required browser actions.
+4. **DOM Processing:** The system extracts relevant webpage information to identify elements.
+5. **Browser Execution:** Playwright executes the planned actions in the browser.
+6. **Real-Time Updates:** WebSockets communicate execution updates to the frontend.
+7. **Task Completion:** The user receives the execution result.
+
+---
+
+## 💻 Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
-# Backend
-cd backend
-uv sync
-uv run python main.py     # NOT `uvicorn main:app` — see note below
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd Agentic Browser
+```
 
-# Frontend (separate terminal)
+### 2. Backend Setup
+
+Navigate to the backend folder:
+
+```bash
+cd backend
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\activate
+```
+
+Install dependencies using UV:
+
+```bash
+uv sync
+```
+
+Install Playwright browser:
+
+```bash
+uv run playwright install chromium
+```
+
+### 3. Environment Variables
+
+Create a `.env` file inside the backend directory and configure the API keys required by your planner.
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GROQ_API_KEY=your_groq_api_key
+```
+
+Never upload API keys or other sensitive credentials to GitHub.
+
+### 4. Start Backend
+
+```bash
+uv run python main.py
+```
+
+### 5. Frontend Setup
+
+Open another terminal:
+
+```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Add a `.env` in the project root:
-```
-GEMINI_API_KEY=your_key_here
-GROQ_API_KEY=your_key_here       # optional fallback
-LLM_PROVIDER=auto                # auto | gemini | groq
-```
-
-> **Windows note:** the server must be launched via `python main.py` with uvicorn embedded, not the `uvicorn` CLI. Playwright needs `WindowsProactorEventLoopPolicy` set before uvicorn initializes its own loop, and the CLI sets up the loop too late for that to take effect.
+Open the local URL displayed by Vite in your browser.
 
 ---
 
-## Known limitations
+## 🎯 Use Cases
 
-- Gemini and Llama both occasionally prepend prose before the JSON array or return a bare object instead of a list — handled defensively in `_parse_actions()`, but worth knowing if you fork this
-- Bot-protected sites (Amazon especially) need the stealth Chromium config in `browser.py` — headless mode alone gets blocked
-- DOM-text-only planning means the agent can miss purely visual cues (e.g. a button that's only distinguishable by color/icon) — see roadmap below
-
----
-
-## Roadmap / TODO
-
-- [ ] Finish Day 13: Amazon-specific DOM attribute preservation (`data-asin`, `data-component-type`) + 60s timeout guard
-- [ ] Day 14: real-world task testing across Amazon/Flipkart/Wikipedia, error-state UI polish, README setup walkthrough
-- [ ] Swap from pure DOM-text planning to vision-based planning (screenshot as model input) — flagged as the single biggest capability upgrade
-- [ ] Test Groq fallback under sustained load, not just quota-exhaustion edge cases
-- [ ] Headless mode option for CI / non-visual runs once stealth config is solid enough to not need a visible window
-- [ ] Basic auth / multi-session support if this goes beyond a single-user dev tool
+- Automating repetitive browser tasks.
+- Navigating websites using natural language.
+- Automating form-filling workflows.
+- Extracting information from webpages.
+- Performing repetitive web interactions.
+- Simplifying everyday browser activities.
 
 ---
 
-## Why no LangChain / agent framework?
+## 🔮 Future Improvements
 
-Wanted to actually understand the observe-plan-act loop, JSON parsing failure modes, and selector strategy from the ground up rather than inherit someone else's abstractions. Turns out "just write the loop" is maybe 150 lines of code — the hard parts were never the framework, they were bot detection, flaky LLM JSON output, and Playwright selector strictness.
+- Support for additional LLM providers.
+- Improved multi-step task planning.
+- Better error handling and recovery.
+- Enhanced browser element detection.
+- Task history and execution tracking.
+- More advanced automation workflows.
+- Improved security and user authentication.
 
 ---
 
-## Writeup of BrowserPilot
-https://dev.to/bob1982
+## 👨‍💻 Author
 
-## License
+**Devkumar Rajole**
 
-MIT — do whatever you want with it.
+GitHub: [Your GitHub Profile](https://github.com/YOUR_USERNAME)
+
+---
+
+## ⭐ Support
+
+If you find this project interesting, consider giving it a ⭐ on GitHub!
+
+**Agentic Browser – Making Browser Automation Smarter with AI.**
