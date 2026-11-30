@@ -191,7 +191,7 @@ Open the local URL displayed by Vite in your browser.
 
 **Devkumar Rajole**
 
-GitHub: [Your GitHub Profile](https://github.com/devkumar003/Agentic_Browser)
+GitHub: [GitHub Profile](https://github.com/devkumar003)
 
 ---
 
